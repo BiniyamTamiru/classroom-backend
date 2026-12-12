@@ -29,6 +29,7 @@ export const user = pgTable("user", {
 	image: text("image"),
 	role: roleEnum("role").notNull().default("student"),
 
+
 	imageCldpubId: text("imageCldpubId"),
 
 	...timeStamps,

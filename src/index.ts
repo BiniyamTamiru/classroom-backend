@@ -1,5 +1,6 @@
 import AgentAPI from "apminsight";
 AgentAPI.config()
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -8,6 +9,7 @@ import userRouter from "./routes/users.js";
 import classesRouter from "./routes/classes.js";
 import departmentRouter from "./routes/departments.js";
 import enrollmentRouter from "./routes/enrollments.js";
+
 import homeRouter from "./routes/home.js";
 import dashboardRouter from "./routes/dashboard.js";
 import teacherRouter from "./routes/teacher.js";
@@ -15,6 +17,7 @@ import studentRouter from "./routes/student.js";
 import security_Middleware from "./middleware/security.js";
 import { toNodeHandler } from "better-auth/node";
 import { auth } from "./lib/auth.js";
+import serverless from "serverless-http"; // Make sure this is imported
 
 const app = express();
 
@@ -47,7 +50,12 @@ app.get("/", (_req, res) => {
     res.send("Classroom API is running.");
 });
 
-app.listen(port, "0.0.0.0", () => {
-    console.log(`Server running on port ${port}`);
-    console.log(`Allowed frontend origin: ${process.env.FRONTEND_URL}`);
-});
+// Conditionally listen locally, but always export the serverless handler
+if (process.env.NODE_ENV !== 'production' && !process.env.NETLIFY) {
+    app.listen(port, "0.0.0.0", () => {
+        console.log(`Server running on port ${port}`);
+    });
+}
+
+
+export const handler = serverless(app);
